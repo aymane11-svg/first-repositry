@@ -1,59 +1,99 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Colaimo
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Application de gestion de la collecte de lait : suivi des **fournisseurs**, enregistrement des **collectes**, tableau de bord et **contrôle qualité** basé sur des seuils configurables (température, acidité, bactéries, matière grasse, protéines, lactose…).
 
-## About Laravel
+## Stack technique
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+| Couche | Technologies |
+| --- | --- |
+| Backend | PHP ≥ 8.2, Laravel 12, Laravel Sanctum (tokens API) |
+| Frontend | Vue 3, Inertia.js 2, Tailwind CSS 3, Vite 5 |
+| Base de données | MySQL (production) ou SQLite (défaut, tests) |
+| Tests | PHPUnit 11 (`php artisan test`, SQLite en mémoire) |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Prérequis
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **PHP ≥ 8.2** (avec les extensions `pdo_mysql`/`pdo_sqlite`, `mbstring`, `xml`, `curl`…)
+- **Composer 2**
+- **Node.js ≥ 20.19** (22 recommandé : le fichier `.nvmrc` est fourni ; un Node trop ancien fait échouer le build Vite)
+- MySQL ≥ 8 (uniquement si vous choisissez MySQL plutôt que SQLite)
 
-## Learning Laravel
+## Installation
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate
+npm install
+npm run build        # ou « npm run dev » pendant le développement
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Base de données MySQL (optionnel)
 
-## Laravel Sponsors
+Par défaut, `.env.example` utilise SQLite. Pour passer à MySQL :
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+php scripts/create_database.php   # crée la base « colaimo » (paramètres lus depuis .env)
+```
 
-### Premium Partners
+Puis décommentez le bloc MySQL dans `.env` (`DB_CONNECTION=mysql`, `DB_DATABASE=colaimo`, …) et lancez `php artisan migrate`.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### Données de démonstration
 
-## Contributing
+```bash
+php artisan db:seed
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Crée notamment les seuils de qualité prédéfinis et deux comptes — mot de passe `password` pour les deux :
 
-## Code of Conduct
+- `admin@colaimo.test` (rôle **admin** : accès aux fournisseurs et aux collectes)
+- `employee@colaimo.test` (rôle **employee**)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Commandes utiles
 
-## Security Vulnerabilities
+| Commande | Description |
+| --- | --- |
+| `composer setup` | Installation complète (dépendances, `.env`, clé, migrations, build) |
+| `composer dev` | Serveur web + queue + logs + Vite, en parallèle |
+| `npm run dev` / `npm run build` | Frontend Vite en développement / build de production |
+| `php artisan test` | Suite de tests (authentification, profil) |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Organisation du dépôt
 
-## License
+```
+app/
+├── Http/Controllers/
+│   ├── Api/       # Réponses JSON : Auth, Dashboard, Fournisseur, Collecte, Quality
+│   ├── Web/       # Pages Inertia : Dashboard, Fournisseurs, Collectes, Quality
+│   ├── Auth/      # Authentification web (session, générée par Breeze)
+│   └── ProfileController.php
+├── Helpers/       # ThresholdHelper (seuils de qualité)
+├── Models/        # User, Fournisseur, Collecte, QualityThreshold
+└── Services/      # QualityAnalysisService
+resources/
+├── js/Pages/      # Pages Vue/Inertia (Dashboard, Fournisseurs, Collectes, Quality, Auth, Profile)
+└── views/         # app.blade.php (point d'entrée Inertia) et auth/login.blade.php (page de connexion)
+routes/            # web.php (Inertia + API qualité par session), api.php (Sanctum), auth.php
+database/          # migrations, seeders, factories
+docs/              # THRESHOLD_FUNCTIONS.md — documentation des fonctions de seuils
+scripts/           # Scripts ponctuels (create_database.php) — jamais à la racine du dépôt
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Conventions
+
+- **Nouveau contrôleur renvoyant du JSON** → `app/Http/Controllers/Api/`
+- **Nouvelle page web** → contrôleur dans `app/Http/Controllers/Web/` + page Vue dans `resources/js/Pages/`
+- **Script utilitaire ponctuel** → `scripts/`
+- **Documentation** → `docs/` (ou section dédiée ci-dessous)
+- **Logs et fichiers temporaires** → jamais à la racine ; ils sont ignorés par Git (voir `.gitignore`)
+- Les routes fournisseurs/collectes web sont réservées aux **admins** (middleware `admin`) ; l'API REST Sanctum est dans `routes/api.php`, les endpoints qualité par session dans `routes/web.php` (préfixe `/api/quality`)
+
+## Documentation
+
+- [Fonctions de seuils de qualité](docs/THRESHOLD_FUNCTIONS.md) — création/préréglages/validation des seuils (`ThresholdHelper`, modèle `QualityThreshold`)
+- [Journal des modifications](CHANGELOG.md)
+
+## Intégration continue
+
+Le workflow `.github/workflows/tests.yml` lance la suite PHPUnit sur la branche `main` (PHP 8.2 à 8.4).

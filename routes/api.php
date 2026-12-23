@@ -2,11 +2,11 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\FournisseurController;
-use App\Http\Controllers\CollecteController;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\QualityController;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\FournisseurController;
+use App\Http\Controllers\Api\CollecteController;
+use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\QualityController;
 
 Route::post('/login', [AuthController::class, 'login']);
 

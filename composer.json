@@ -1,9 +1,15 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "colaimo/colaimo",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "Colaimo — gestion des fournisseurs, des collectes de lait et du contrôle qualité (Laravel + Vue/Inertia).",
+    "keywords": [
+        "colaimo",
+        "laravel",
+        "vue",
+        "inertia",
+        "collecte-lait"
+    ],
     "license": "MIT",
     "require": {
         "php": "^8.2",
