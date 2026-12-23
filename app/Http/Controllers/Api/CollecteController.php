@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Collecte;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 
 class CollecteController extends Controller
 {
@@ -18,10 +17,7 @@ class CollecteController extends Controller
             $query->whereDate('date', $request->date);
         }
 
-        return Inertia::render('Collectes', [
-            'collectes' => $query->orderBy('date', 'desc')->get(),
-            'filters' => $request->only(['date'])
-        ]);
+        return response()->json($query->orderBy('date', 'desc')->get());
     }
 
     public function store(Request $request)
@@ -34,7 +30,7 @@ class CollecteController extends Controller
         ]);
 
         $collecte = Collecte::create($validated);
-        return redirect()->back()->with('message', 'Collecte enregistrée avec succès');
+        return response()->json($collecte->load('fournisseur'), 201);
     }
 
     public function show(Collecte $collecte)

@@ -11,6 +11,9 @@ Route::get('/', function () {
     return redirect()->route('dashboard');
 });
 
+Route::get('/api/quality/stats', [QualityController::class, 'getStats'])
+    ->middleware('auth:sanctum');
+
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
@@ -20,7 +23,6 @@ Route::middleware('auth')->group(function () {
     // Quality API endpoints using session auth
     Route::prefix('api')->group(function () {
         Route::prefix('quality')->group(function () {
-            Route::get('/stats', [QualityController::class, 'getStats']);
             Route::get('/alerts', [QualityController::class, 'getAlerts']);
             Route::post('/analyze/{collecte}', [QualityController::class, 'analyzeCollecte']);
             Route::post('/analyze-batch', [QualityController::class, 'analyzeBatch']);
