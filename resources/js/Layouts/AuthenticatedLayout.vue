@@ -40,13 +40,13 @@ const showingNavigationDropdown = ref(false);
                                     Dashboard
                                 </NavLink>
                                 <NavLink
-                                    :href="route('fournisseurs')"
+                                    :href="route('fournisseurs.index')"
                                     :active="route().current('fournisseurs')"
                                 >
                                     Suppliers
                                 </NavLink>
                                 <NavLink
-                                    :href="route('collectes')"
+                                    :href="route('collectes.index')"
                                     :active="route().current('collectes')"
                                 >
                                     Collections

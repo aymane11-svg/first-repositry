@@ -3,8 +3,7 @@ name: Tests
 on:
   push:
     branches:
-      - master
-      - '*.x'
+      - main
   pull_request:
   schedule:
     - cron: '0 0 * * *'
@@ -42,6 +41,16 @@ jobs:
 
       - name: Generate app key
         run: php artisan key:generate
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+      - run: php artisan route:cache
+      - run: php artisan route:clear
 
       - name: Execute tests
         run: php artisan test

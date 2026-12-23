@@ -5,12 +5,14 @@ use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\FournisseurWebController;
 use App\Http\Controllers\Web\CollecteWebController;
 use App\Http\Controllers\Web\QualityWebController;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\Api\QualityController;
 
 Route::get('/', function () {
     return redirect()->route('dashboard');
 });
+
+Route::get('/api/quality/stats', [QualityController::class, 'getStats'])
+    ->middleware('auth:sanctum');
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -21,20 +23,19 @@ Route::middleware('auth')->group(function () {
     // Quality API endpoints using session auth
     Route::prefix('api')->group(function () {
         Route::prefix('quality')->group(function () {
-            Route::get('/stats', [\App\Http\Controllers\QualityController::class, 'getStats']);
-            Route::get('/alerts', [\App\Http\Controllers\QualityController::class, 'getAlerts']);
-            Route::post('/analyze/{collecte}', [\App\Http\Controllers\QualityController::class, 'analyzeCollecte']);
-            Route::post('/analyze-batch', [\App\Http\Controllers\QualityController::class, 'analyzeBatch']);
+            Route::get('/alerts', [QualityController::class, 'getAlerts']);
+            Route::post('/analyze/{collecte}', [QualityController::class, 'analyzeCollecte']);
+            Route::post('/analyze-batch', [QualityController::class, 'analyzeBatch']);
 
-            Route::get('/thresholds', [\App\Http\Controllers\QualityController::class, 'getThresholds']);
-            Route::post('/thresholds', [\App\Http\Controllers\QualityController::class, 'storeThreshold']);
-            Route::put('/thresholds/{threshold}', [\App\Http\Controllers\QualityController::class, 'updateThreshold']);
-            Route::patch('/thresholds/{threshold}/toggle', [\App\Http\Controllers\QualityController::class, 'toggleThreshold']);
-            Route::delete('/thresholds/{threshold}', [\App\Http\Controllers\QualityController::class, 'destroyThreshold']);
-            Route::post('/thresholds/preset/{type}', [\App\Http\Controllers\QualityController::class, 'createPresetThreshold']);
-            Route::post('/thresholds/{id}/activate', [\App\Http\Controllers\QualityController::class, 'activateThreshold']);
-            Route::get('/compliance-report', [\App\Http\Controllers\QualityController::class, 'getComplianceReport']);
-            Route::post('/validate-collecte/{collecte}', [\App\Http\Controllers\QualityController::class, 'validateCollecteWithThreshold']);
+            Route::get('/thresholds', [QualityController::class, 'getThresholds']);
+            Route::post('/thresholds', [QualityController::class, 'storeThreshold']);
+            Route::put('/thresholds/{threshold}', [QualityController::class, 'updateThreshold']);
+            Route::patch('/thresholds/{threshold}/toggle', [QualityController::class, 'toggleThreshold']);
+            Route::delete('/thresholds/{threshold}', [QualityController::class, 'destroyThreshold']);
+            Route::post('/thresholds/preset/{type}', [QualityController::class, 'createPresetThreshold']);
+            Route::post('/thresholds/{id}/activate', [QualityController::class, 'activateThreshold']);
+            Route::get('/compliance-report', [QualityController::class, 'getComplianceReport']);
+            Route::post('/validate-collecte/{collecte}', [QualityController::class, 'validateCollecteWithThreshold']);
         });
     });
 
@@ -47,7 +48,5 @@ Route::middleware('auth')->group(function () {
     });
 });
 
-// Temporarily make dashboard accessible without auth for testing
-// Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
 require __DIR__.'/auth.php';

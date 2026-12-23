@@ -1,18 +1,16 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Controller;
 use App\Models\Fournisseur;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 
 class FournisseurController extends Controller
 {
     public function index()
     {
-        return Inertia::render('Fournisseurs', [
-            'fournisseurs' => Fournisseur::all()
-        ]);
+        return response()->json(Fournisseur::all());
     }
 
     public function store(Request $request)
@@ -24,7 +22,7 @@ class FournisseurController extends Controller
         ]);
 
         $fournisseur = Fournisseur::create($validated);
-        return redirect()->back()->with('message', 'Fournisseur ajouté');
+        return response()->json($fournisseur, 201);
     }
 
     public function show(Fournisseur $fournisseur)
@@ -44,8 +42,10 @@ class FournisseurController extends Controller
         return response()->json($fournisseur);
     }
 
-    public function destroy(Fournisseur $fournisseur)
+    public function destroy(Request $request, Fournisseur $fournisseur)
     {
+        abort_unless($request->user()->role === 'admin', 403);
+
         $fournisseur->delete();
         return response()->json(null, 204);
     }
